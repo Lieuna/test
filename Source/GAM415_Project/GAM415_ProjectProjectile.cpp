@@ -2,10 +2,12 @@
 
 #include "GAM415_ProjectProjectile.h"
 #include "GameFramework/ProjectileMovementComponent.h"
-#include "Components/SphereComponent.h"
 #include "Kismet/KismetMathLibrary.h"
+#include "Components/SphereComponent.h"
 #include "Components/DecalComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraComponent.h"
 
 
 AGAM415_ProjectProjectile::AGAM415_ProjectProjectile() 
@@ -63,8 +65,17 @@ void AGAM415_ProjectProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* Othe
 	}
 
 	//if hit something, set the following range
-	if (baseMat != nullptr)
+	if (OtherActor != nullptr)
 	{
+		if (colorP)
+		{
+			//New particle component and reference
+			UNiagaraComponent* particleComp = UNiagaraFunctionLibrary::SpawnSystemAttached(colorP, HitComp, NAME_None, FVector(-20.f, 0.f, 0.f), FRotator(0.f), EAttachLocation::KeepRelativeOffset, true);
+			particleComp->SetNiagaraVariableLinearColor(FString("RandomColor"), randColor);
+			ballMesh->DestroyComponent();
+			CollisionComp->BodyInstance.SetCollisionProfileName("NoCollision");
+		}
+
 		//Random values
 		float frameNum = UKismetMathLibrary::RandomFloatInRange(0.f, 3.f);
 		
